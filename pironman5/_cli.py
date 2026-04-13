@@ -616,6 +616,22 @@ def main():
 
     update_config_file(new_config, config_path)
 
+    # Signal running service to reload config
+    if new_sys_config and args.subcommand not in ('start', 'stop', 'launch-browser'):
+        import subprocess
+        try:
+            result = subprocess.run(
+                ['systemctl', 'is-active', '--quiet', 'pironman5.service']
+            )
+            if result.returncode == 0:
+                subprocess.run(
+                    ['systemctl', 'kill', '--signal=SIGHUP', 'pironman5.service'],
+                    check=True, capture_output=True
+                )
+                print("Service config reloaded")
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            pass  # systemctl not available
+
     # start
     if args.subcommand == 'start':
         pironman5 = Pironman5(config_path=config_path)

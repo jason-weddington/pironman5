@@ -156,10 +156,32 @@ class Pironman5:
         return self.config
 
     @log_error
+    def reload_config(self, signum, frame):
+        self.log.info('Received SIGHUP, reloading config...')
+        try:
+            with open(self.config_path, 'r') as f:
+                new_config = json.load(f)
+            # Only send changed keys — sending unchanged keys like gpio_fan_pin
+            # triggers GPIO re-initialization errors in pm_auto
+            changed = {}
+            for key, value in new_config.get('system', {}).items():
+                if key not in self.config.get('system', {}) or self.config['system'][key] != value:
+                    changed[key] = value
+            if changed:
+                self.log.info(f'Config changes detected: {changed}')
+                self.update_config({'system': changed})
+                self.log.info('Config reloaded successfully')
+            else:
+                self.log.info('No config changes detected')
+        except Exception as e:
+            self.log.error(f'Failed to reload config: {e}')
+
+    @log_error
     def start(self):
         signal.signal(signal.SIGINT, self.signal_handler)
         signal.signal(signal.SIGTERM, self.signal_handler)
         signal.signal(signal.SIGABRT, self.signal_handler)
+        signal.signal(signal.SIGHUP, self.reload_config)
         self.pm_auto.start()
         if self.pm_dashboard:
             self.pm_dashboard.start()
