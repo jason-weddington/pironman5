@@ -236,19 +236,19 @@ def main():
                 b = int(hex[4:6], 16)
                 print(f"RGB color: #{hex} ({r}, {g}, {b})")
             else:
-                if len(args.rgb_color) != 6:
-                    print(f'Invalid value for RGB color, it should be in hex format without # (e.g. 00aabb)')
+                color = args.rgb_color.lstrip('#')
+                if len(color) != 6:
+                    print(f'Invalid value for RGB color, it should be in hex format (e.g. 00aabb or #00aabb)')
                     quit()
-                if len(args.rgb_color) == 6:
-                    try:
-                        r = int(args.rgb_color[0:2], 16)
-                        g = int(args.rgb_color[2:4], 16)
-                        b = int(args.rgb_color[4:6], 16)
-                    except ValueError:
-                        print(f'Invalid value for RGB color, it should be in hex format without # (e.g. 00aabb)')
-                        quit()
-                new_sys_config['rgb_color'] = args.rgb_color
-                print(f"Set RGB color: #{args.rgb_color} ({r}, {g}, {b})")
+                try:
+                    r = int(color[0:2], 16)
+                    g = int(color[2:4], 16)
+                    b = int(color[4:6], 16)
+                except ValueError:
+                    print(f'Invalid value for RGB color, it should be in hex format (e.g. 00aabb or #00aabb)')
+                    quit()
+                new_sys_config['rgb_color'] = f"#{color}"
+                print(f"Set RGB color: #{color} ({r}, {g}, {b})")
         # ws2812 rgb_brightness
         if args.rgb_brightness != '':
             if args.rgb_brightness == None:
@@ -420,7 +420,7 @@ def main():
                     print(f"Invalid value for OLED rotation, it should be 0 or 180")
                     quit()
                 new_sys_config['oled_rotation'] = args.oled_rotation
-                print(f"SetOLED rotation: {args.oled_rotation}")
+                print(f"Set OLED rotation: {args.oled_rotation}")
         # oled_sleep_timeout
         if args.oled_sleep_timeout != '':
             if args.oled_sleep_timeout == None:
