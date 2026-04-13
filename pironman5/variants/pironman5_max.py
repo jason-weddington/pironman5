@@ -65,7 +65,6 @@ class Pironman5Max:
         'gpio_fan_mode': 0,
         'gpio_fan_led': 'follow',
         'gpio_fan_led_pin': 5,
-        'oled_sleep_timeout': 10,
     }
     DT_OVERLAYS = [
         'sunfounder-pironman5.dtbo',
