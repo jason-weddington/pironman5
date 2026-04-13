@@ -20,6 +20,7 @@ def log_error(func):
             return func(self, *args, **kwargs)
         except Exception as e:
             self.log.exception(str(e))
+            raise
     return wrapper
 
 def has_common_items(list1, list2):
