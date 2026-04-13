@@ -151,7 +151,8 @@ def main():
                 content = f.read()
                 if content == '':
                     current_config = {'system': {}}
-                current_config = json.loads(content)
+                else:
+                    current_config = json.loads(content)
             except json.JSONDecodeError:
                 print(f"Invalid config file: {config_path}")
                 quit()
